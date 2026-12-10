@@ -1,5 +1,6 @@
+from typing import Optional, Tuple, Union
+
 import torch
-import torchvision
 from torch import nn
 from torch.nn import functional as F
 from torchvision import models
@@ -57,7 +58,9 @@ class UNet11(nn.Module):
         super().__init__()
         self.pool = nn.MaxPool2d(2, 2)
 
-        self.encoder = models.vgg11(pretrained=pretrained).features
+        self.encoder = models.vgg11(
+            weights=models.VGG11_Weights.IMAGENET1K_V1 if pretrained else None
+        ).features
 
         self.relu = self.encoder[1]
         self.conv1 = self.encoder[0]
@@ -111,8 +114,8 @@ class UNet11(nn.Module):
 class Interpolate(nn.Module):
     def __init__(
         self,
-        size: int = None,
-        scale_factor: int = None,
+        size: Optional[Union[int, Tuple[int, int]]] = None,
+        scale_factor: Optional[Union[float, Tuple[float, float]]] = None,
         mode: str = "nearest",
         align_corners: bool = False,
     ):
@@ -147,8 +150,8 @@ class DecoderBlockV2(nn.Module):
 
         if is_deconv:
             """
-                Paramaters for Deconvolution were chosen to avoid artifacts, following
-                link https://distill.pub/2016/deconv-checkerboard/
+            Parameters for Deconvolution were chosen to avoid artifacts, following
+            link https://distill.pub/2016/deconv-checkerboard/
             """
 
             self.block = nn.Sequential(
@@ -194,7 +197,9 @@ class UNet16(nn.Module):
 
         self.pool = nn.MaxPool2d(2, 2)
 
-        self.encoder = torchvision.models.vgg16(pretrained=pretrained).features
+        self.encoder = models.vgg16(
+            weights=models.VGG16_Weights.IMAGENET1K_V1 if pretrained else None
+        ).features
 
         self.relu = nn.ReLU(inplace=True)
 
