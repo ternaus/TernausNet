@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Tuple, Union
 
 import torch
 from torch import nn
@@ -114,8 +114,8 @@ class UNet11(nn.Module):
 class Interpolate(nn.Module):
     def __init__(
         self,
-        size: Optional[int] = None,
-        scale_factor: Optional[int] = None,
+        size: Optional[Union[int, Tuple[int, int]]] = None,
+        scale_factor: Optional[Union[float, Tuple[float, float]]] = None,
         mode: str = "nearest",
         align_corners: bool = False,
     ):
